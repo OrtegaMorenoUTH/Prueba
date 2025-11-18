@@ -1,0 +1,80 @@
+{% extends 'tienda/base.html' %}
+{% block title %}Registrar Venta{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header card-proveedores text-white">
+                <h3 class="mb-0"><i class="fas fa-cash-register"></i> Registrar Nueva Venta</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Cliente -->
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.cliente.label }}</label>
+                        {{ form.cliente }}
+                    </div>
+
+                    <!-- Producto -->
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.producto.label }}</label>
+                        {{ form.producto }}
+                    </div>
+
+                    <!-- Precio Unitario -->
+                    <div class="mb-3">
+                        <label class="form-label">Precio Unitario</label>
+                        <input type="text" id="precio_unitario" class="form-control" readonly>
+                    </div>
+
+                    <!-- Cantidad -->
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.cantidad.label }}</label>
+                        {{ form.cantidad }}
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'reporte_ventas' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn card-proveedores text-white">
+                            <i class="fas fa-save"></i> Registrar venta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 🔽 Script seguro para mostrar precio del producto -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const productoSelect = document.getElementById('id_producto');
+    const precioInput = document.getElementById('precio_unitario');
+
+    // Diccionario de productos con precio seguro
+    const productos = {
+        {% for producto in productos %}
+        "{{ producto.id }}": "{{ producto.precio_venta|floatformat:2|stringformat:"s" }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+
+    // Mostrar precio al cambiar producto
+    productoSelect.addEventListener('change', function () {
+        const productoId = this.value;
+        precioInput.value = productos[productoId] ? '$' + productos[productoId] : '';
+    });
+
+    // Inicializar precio si ya hay producto seleccionado
+    if (productoSelect.value) {
+        const productoId = productoSelect.value;
+        precioInput.value = productos[productoId] ? '$' + productos[productoId] : '';
+    }
+});
+</script>
+{% endblock %}

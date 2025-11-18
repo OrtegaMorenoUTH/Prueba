@@ -1,0 +1,39 @@
+<!-- tienda/templates/tienda/producto_form.html -->
+{% extends 'tienda/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ accion }} Productos{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header card-productos text-white text-center">
+                    
+                        <h4 class="mb-0">{{ accion }} Producto</h4>
+                    
+                </div>
+
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'producto_lista' %}" class="btn btn-outline-secondary" style="align-self:self-end;">
+                                <i class="fas fa-times me-1"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn card-productos text-white text-center"">
+                                <i class="fas fa-save me-1"></i> Guardar
+                            </button>
+                            
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

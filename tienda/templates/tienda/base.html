@@ -1,0 +1,193 @@
+<!-- tienda/templates/tienda/base.html -->
+
+
+<!-- <Template base que será heredado por todas las páginas> -->
+{% load static %} <!-- <Carga el sistema de archivos estáticos de Django> -->
+
+<!DOCTYPE html> <!-- <Define el tipo de documento HTML5> -->
+<html lang="es"> <!-- <Indica que el contenido está en español> -->
+
+<head> <!-- <Cabecera del documento: metadatos y recursos> -->
+    <style>
+    .card-productos {
+        background-color: #bb5af3 !important;  /* rojo pastel */
+        color: rgb(255, 255, 255);
+    }
+    .card-categorias {
+        background-color: #6C63FF !important; /* morado */
+        color: white;
+    }
+    .card-proveedores {
+        background-color: #00C9A7 !important; /* verde turquesa */
+        color: white;
+    }
+    .card-clientes {
+        background-color: #f18570 !important; /* naranja */
+        color: white;
+    }
+    .card-ventas {
+        background-color: #FFCC00 !important; /* amarillo fuerte */
+        color: white;
+    }
+    </style>    
+    <meta charset="UTF-8"> <!-- <Usa codificación UTF-8 para admitir acentos y caracteres especiales> -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- <Hace la página responsiva para móviles> -->
+    <title>{% block title %}Sistema de Tienda{% endblock %}</title>
+    <!-- <Bloque dinámico para cambiar el título desde plantillas hijas> -->
+
+    <!-- <Bootstrap CSS: framework de estilos prediseñados> -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- <Font Awesome: biblioteca de íconos> -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- <Hoja de estilos personalizada del proyecto> -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<!-- Bootstrap JS (necesario para que los alerts funcionen con .close()) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'home' %}">Sistema Tienda</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if user.is_authenticated %}
+
+                    <!-- INICIO -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Inicio
+                        </a>
+                    </li>
+
+                    <!-- PRODUCTOS (ADMIN y GERENTE) -->
+                    {% if user.perfil.rol == 'administrador' or user.perfil.rol == 'gerente' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'producto_lista' %}">
+                            <i class="fas fa-boxes"></i> Productos
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- CATEGORÍAS (SOLO ADMINISTRADOR) -->
+                    {% if user.perfil.rol == 'administrador' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'categoria_lista' %}">
+                            <i class="fas fa-tags"></i> Categorías
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- PROVEEDORES (SOLO ADMINISTRADOR) -->
+                    {% if user.perfil.rol == 'administrador' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'proveedor_lista' %}">
+                            <i class="fas fa-truck"></i> Proveedores
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- CLIENTES (TODOS LOS USUARIOS) -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'cliente_lista' %}">
+                            <i class="fas fa-user-friends"></i> Clientes
+                        </a>
+                    </li>
+
+                    <!-- MIS COMPRAS (SOLO CLIENTES) -->
+                    {% if user.perfil.rol == 'cliente' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'mis_compras' %}">
+                            <i class="fas fa-shopping-bag"></i> Mis Compras
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    <!-- REGISTRAR VENTA (TODOS LOS USUARIOS) -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'venta_form' %}">
+                            <i class="fas fa-cart-plus"></i> Registrar Venta
+                        </a>
+                    </li>
+
+                    <!-- REPORTE DE VENTAS (TODOS LOS USUARIOS) -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'reporte_ventas' %}">
+                            <i class="fas fa-chart-line"></i> Reporte de Ventas
+                        </a>
+                    </li>
+
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Cerrar/Iniciar Sesión -->
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'mi_perfil' %}">Mi Perfil</a>
+                </li>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <li class="nav-item me-3">
+                    <span class="nav-link text-light">
+                        {{ user.username }}
+                    </span>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'logout' %}">Cerrar sesión</a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'login' %}">Iniciar sesión</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert 
+    {% if message.tags %}
+        alert-{{ message.tags }}
+    {% else %}
+        alert-info
+    {% endif %}
+    alert-dismissible fade show auto-dismiss" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(() => {
+                document.querySelectorAll('.auto-dismiss').forEach(alert => {
+                    let bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                    bsAlert.close();
+                });
+            }, 2000); // 2 segundos
+        });
+    </script>
+    {% endif %}
+
+    <!-- Contenido -->
+    <div class="container mt-4">
+        {% block content %}
+        {% endblock %}
+    </div>
+</body>
+
+</html>
